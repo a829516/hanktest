@@ -18,7 +18,7 @@ if (micro === null) {
   hook = fs.readFileSync(path.join(dir, 'caption.txt'), 'utf8').trim().split('\n')[0];
 } else {
   slides = [allSlides[micro], allSlides[allSlides.length - 1]];
-  const m = allSlides[micro].match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
+  const m = allSlides[micro].match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
   hook = m ? strip(m[1]) : strip(fs.readFileSync(path.join(dir, 'caption.txt'), 'utf8').split('\n')[0]);
   if (!/[？?]$/.test(hook)) hook += '，你知道嗎？';
 }

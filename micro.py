@@ -33,9 +33,9 @@ def main():
             key = f"{post}:{k}"
             if key in done:
                 continue
-            m = re.search(r"<h[12][^>]*>([\s\S]*?)</h[12]>", slides[k])
-            title = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else ""
+            m = re.search(r"<h2[^>]*>([\s\S]*?)</h2>", slides[k])
             caption_full = (ROOT / post / "caption.txt").read_text().strip()
+            title = re.sub(r"<[^>]+>", "", m.group(1)).strip() if m else caption_full.splitlines()[0]
             tags = next((l for l in reversed(caption_full.splitlines()) if l.startswith("#")), "")
             caption = (f"{title}\n\n完整圖解在主頁第 {n} 篇 👉 @fuhao.decoded\n\n"
                        f"🔖 收藏起來，用到就翻\n💬 還有哪個符號看不懂？留言告訴我！\n\n{tags}")
