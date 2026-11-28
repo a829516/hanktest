@@ -1,5 +1,6 @@
 // Animated 9:16 Reel from a post's slides.json + caption.txt, with original synthesized music.
-// Usage: node make_reel.js 01
+// Usage: node make_reel.js 01            -> full Reel  (01/reel.mp4)
+//        node make_reel.js 01 3          -> micro Reel of slide 3 only (01/reel_s3.mp4)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -9,8 +10,18 @@ const FPS = 30;
 const post = process.argv[2];
 const dir = path.join(__dirname, post);
 const { css, slides: allSlides } = JSON.parse(fs.readFileSync(path.join(dir, 'slides.json'), 'utf8'));
-const slides = allSlides.slice(1); // intro card replaces the carousel cover
-const hook = fs.readFileSync(path.join(dir, 'caption.txt'), 'utf8').trim().split('\n')[0];
+const micro = process.argv[3] !== undefined ? parseInt(process.argv[3], 10) : null;
+const strip = s => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+let slides, hook;
+if (micro === null) {
+  slides = allSlides.slice(1); // intro card replaces the carousel cover
+  hook = fs.readFileSync(path.join(dir, 'caption.txt'), 'utf8').trim().split('\n')[0];
+} else {
+  slides = [allSlides[micro], allSlides[allSlides.length - 1]];
+  const m = allSlides[micro].match(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/);
+  hook = m ? strip(m[1]) : strip(fs.readFileSync(path.join(dir, 'caption.txt'), 'utf8').split('\n')[0]);
+  if (!/[？?]$/.test(hook)) hook += '，你知道嗎？';
+}
 
 const slideCss = css.replace(/(^|\n)\s*body\{/, '$1.slide{').replace("@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap');", '');
 const html = `<!doctype html><html><head><meta charset="utf-8">
@@ -116,7 +127,7 @@ window.setTime = (T) => {
   await b.close();
   const wav = path.join(frames, 'music.wav');
   execFileSync('python3', [path.join(__dirname, 'music.py'), wav, String(total), pops.join(',')]);
-  const out = path.join(dir, 'reel.mp4');
+  const out = path.join(dir, micro === null ? 'reel.mp4' : `reel_s${micro}.mp4`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), '-i', wav,
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out]);
   fs.rmSync(frames, { recursive: true, force: true });

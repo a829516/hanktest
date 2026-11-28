@@ -16,10 +16,10 @@ def req(url, data=None, headers=None, method=None):
         sys.exit(f"error {e.code} on {url.split('?')[0]}: {e.read().decode()}")
 
 
-def main(post):
+def main(post, video_name="reel.mp4", caption=None):
     folder = Path(__file__).parent / post
-    video = (folder / "reel.mp4").read_bytes()
-    caption = (folder / "caption.txt").read_text().strip()
+    video = (folder / video_name).read_bytes()
+    caption = caption or (folder / "caption.txt").read_text().strip()
     for attempt in range(4):  # rupload sometimes returns a transient ProcessingFailedError
         c = req(f"{API}/{IG_USER}/media", data=urllib.parse.urlencode(
             {"media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "false", "thumb_offset": "500"}).encode())
@@ -44,8 +44,10 @@ def main(post):
         sys.exit("timed out waiting for processing")
     pub = req(f"{API}/{IG_USER}/media_publish", data=urllib.parse.urlencode({"creation_id": cid}).encode())
     link = req(f"{API}/{pub['id']}?fields=permalink").get("permalink")
-    (folder / "REEL_PUBLISHED").write_text(f"{pub['id']}\n{link}\n")
+    if video_name == "reel.mp4":
+        (folder / "REEL_PUBLISHED").write_text(f"{pub['id']}\n{link}\n")
     print("reel published:", link)
+    return link
 
 
 if __name__ == "__main__":

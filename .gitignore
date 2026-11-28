@@ -3,3 +3,5 @@ node_modules/
 reel.mp4
 PUBLISHED
 REEL_PUBLISHED
+reel_s*.mp4
+__pycache__/
