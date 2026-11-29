@@ -100,4 +100,4 @@ async function render(posts, outDir, only = []) {
   await b.close();
 }
 
-module.exports = { h, render };
+module.exports = { h, render, css };
