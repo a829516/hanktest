@@ -40,6 +40,8 @@ html,body{margin:0;padding:0;width:1080px;height:1920px;overflow:hidden;backgrou
 .hook{color:#fdf6ec;font-size:104px;font-weight:900;line-height:1.3;text-align:center;padding:0 80px}
 .hook span{display:inline-block}
 .pill{background:#ffd66b;color:#1d2a3a;font-size:58px;font-weight:900;padding:22px 60px;border-radius:60px}
+.cd{position:absolute;left:50%;top:80%;width:260px;height:260px;border-radius:50%;background:#e5484d;color:#fff;font-size:170px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 22px rgba(229,72,77,.25);z-index:20;font-family:Arial,sans-serif}
+.cf{position:absolute;left:0;top:0;width:22px;height:34px;border-radius:4px;z-index:21}
 .qm{position:absolute;font-size:260px;font-weight:900;color:#ffd66b;opacity:.15}
 </style></head><body><div id="stage">
 <div class="blob" style="width:520px;height:520px;background:#ffe7a8;left:-160px;top:200px" data-k="0"></div>
@@ -71,17 +73,34 @@ scenes.forEach((sc, i) => {
   else {
     const sl = sc.querySelector('.slide');
     for (const ch of sl.children) {
-      if (ch.classList.contains('cover')) items.push(...ch.children);
+      if (['cover', 'cv', 'end', 'quiz', 'answer', 'bonus'].some(c => ch.classList.contains(c))) items.push(...ch.children);
       else if (ch.classList.contains('table')) items.push(...ch.children);
       else items.push(ch);
     }
   }
   const step = i === 0 ? Math.min(0.06, 1.2 / Math.max(1, items.length)) : 0.22;
   const isLast = i === scenes.length - 1;
-  const dur = i === 0 ? 2.6 : isLast ? 2.6 : Math.max(2.8, 0.4 + items.length * step + 1.7);
+  const isQuiz = !!sc.querySelector('.quiz'), isAnswer = !!sc.querySelector('.answer');
+  let dur = i === 0 ? 2.6 : isLast ? 2.6 : Math.max(2.8, 0.4 + items.length * step + 1.7);
   const its = items.map((el, k) => ({ el, at: t + 0.35 + k * step }));
   if (i > 0) its.forEach(x => pops.push(+x.at.toFixed(2)));
-  timeline.push({ sc, start: t, dur, its });
+  let cd = null, conf = null;
+  if (isQuiz) {  // 3-2-1 countdown overlay after the options appear
+    const at = t + 0.35 + items.length * step + 0.3;
+    cd = document.createElement('div'); cd.className = 'cd'; sc.appendChild(cd);
+    cd.dataset.at = at; dur = at - t + 3.3;
+    [0, 1, 2].forEach(k => pops.push(+(at + k).toFixed(2)));
+  }
+  if (isAnswer) {  // confetti burst
+    conf = [];
+    for (let k = 0; k < 60; k++) {
+      const c = document.createElement('i'); c.className = 'cf';
+      c.style.background = ['#ffd23f', '#e5484d', '#1f9d55', '#3d8be0', '#8b6cf0'][k % 5];
+      sc.appendChild(c);
+      conf.push({ c, x: (k * 137) % 1080, vx: ((k * 53) % 21 - 10) * 18, vy: -900 - (k * 71) % 700, r: (k * 29) % 360 });
+    }
+  }
+  timeline.push({ sc, start: t, dur, its, cd, conf });
   t += dur;
 });
 window.TOTAL = t; window.POPS = pops;
@@ -99,6 +118,19 @@ window.setTime = (T) => {
     s.sc.style.transform = 'translateX(' + x + '%)'; s.sc.style.opacity = op; s.sc.style.zIndex = i + 1;
     const sl = s.sc.querySelector('.slide');
     if (sl) sl.style.transform = 'scale(' + (1 + 0.025 * clamp(local / s.dur)) + ')';
+    if (s.cd) {
+      const e = T - +s.cd.dataset.at;
+      const k = Math.floor(e);
+      s.cd.style.opacity = e >= 0 && e < 3 ? 1 : 0;
+      s.cd.textContent = e >= 0 && e < 3 ? String(3 - k) : '';
+      s.cd.style.transform = 'translate(-50%,-50%) scale(' + (1.25 - 0.25 * ease(clamp(e - k))) + ')';
+    }
+    if (s.conf) s.conf.forEach(q => {
+      const e = local - 0.3;
+      q.c.style.opacity = e > 0 && e < 2.2 ? 1 : 0;
+      const yy = 1500 + q.vy * e + 900 * e * e;
+      q.c.style.transform = 'translate(' + (q.x + q.vx * e) + 'px,' + yy + 'px) rotate(' + (q.r + e * 500) + 'deg)';
+    });
     s.its.forEach(({ el, at }) => {
       const p = clamp((T - at) / 0.45), e = back(p);
       el.style.opacity = Math.min(1, p * 1.6);
