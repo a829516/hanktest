@@ -23,6 +23,13 @@ if (micro === null) {
   if (!/[？?]$/.test(hook)) hook += '，你知道嗎？';
 }
 
+// v2 posts: use the bold gradient cover itself as the opening scene (stronger first frame)
+const v2 = micro === null && allSlides[0].includes('class="cv"');
+const grad = (css.match(/linear-gradient\(160deg,[^)]+\)/) || ['#1d2a3a'])[0];
+const introHtml = v2
+  ? `<div class="scene" id="s0" style="background:${grad}"><div class="slide">${allSlides[0]}</div></div>`
+  : `<div class="scene intro" id="s0"><div class="qm" style="left:60px;top:180px">?</div><div class="qm" style="right:60px;bottom:220px">?</div>
+<div class="hook" id="hook"></div><div class="pill" id="pill">答案在下面 👇</div></div>`;
 const slideCss = css.replace(/(^|\n)\s*body\{/, '$1.slide{').replace("@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap');", '');
 const html = `<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
@@ -41,6 +48,7 @@ html,body{margin:0;padding:0;width:1080px;height:1920px;overflow:hidden;backgrou
 .hook span{display:inline-block}
 .pill{background:#ffd66b;color:#1d2a3a;font-size:58px;font-weight:900;padding:22px 60px;border-radius:60px}
 .cd{position:absolute;left:50%;top:80%;width:260px;height:260px;border-radius:50%;background:#e5484d;color:#fff;font-size:170px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 22px rgba(229,72,77,.25);z-index:20;font-family:Arial,sans-serif}
+#s0 .slide{background:transparent!important}
 .cf{position:absolute;left:0;top:0;width:22px;height:34px;border-radius:4px;z-index:21}
 .qm{position:absolute;font-size:260px;font-weight:900;color:#ffd66b;opacity:.15}
 </style></head><body><div id="stage">
@@ -50,13 +58,14 @@ html,body{margin:0;padding:0;width:1080px;height:1920px;overflow:hidden;backgrou
 <div id="bar"></div>
 <div class="hdr">@fuhao.decoded</div>
 <div class="ftr">🔖 收藏起來，用到就翻</div>
-<div class="scene intro" id="s0"><div class="qm" style="left:60px;top:180px">?</div><div class="qm" style="right:60px;bottom:220px">?</div>
-<div class="hook" id="hook"></div><div class="pill" id="pill">答案在下面 👇</div></div>
+${introHtml}
 ${slides.map((s, i) => `<div class="scene" id="s${i + 1}"><div class="slide">${s}</div></div>`).join('')}
 </div>
 <script>
 const hookText = ${JSON.stringify(hook)};
-const hookEl = document.getElementById('hook');
+const hookEl = document.getElementById('hook') || document.createElement('div');
+const V2 = ${v2};
+if (V2) { const cs = document.querySelector('#s0 .cvsub'); if (cs) cs.textContent = '先猜猜看，3 秒後公布答案 👇'; }
 // split hook into small chunks (2 chars, keep emoji/latin words whole)
 const chunks = hookText.match(/[A-Za-z0-9%.=＝]+|\\p{Extended_Pictographic}\\uFE0F?|[\\s\\S]{1}/gu) || [hookText];
 hookEl.innerHTML = chunks.map(c => '<span>' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
@@ -69,7 +78,7 @@ const timeline = []; const pops = [];
 let t = 0;
 scenes.forEach((sc, i) => {
   let items = [];
-  if (i === 0) items = [...hookEl.children];
+  if (i === 0) items = V2 ? [...sc.querySelector('.cv').children] : [...hookEl.children];
   else {
     const sl = sc.querySelector('.slide');
     for (const ch of sl.children) {
@@ -78,11 +87,11 @@ scenes.forEach((sc, i) => {
       else items.push(ch);
     }
   }
-  const step = i === 0 ? Math.min(0.06, 1.2 / Math.max(1, items.length)) : 0.22;
+  const step = i === 0 ? (V2 ? 0.1 : Math.min(0.06, 1.2 / Math.max(1, items.length))) : 0.18;
   const isLast = i === scenes.length - 1;
   const isQuiz = !!sc.querySelector('.quiz'), isAnswer = !!sc.querySelector('.answer');
-  let dur = i === 0 ? 2.6 : isLast ? 2.6 : Math.max(2.8, 0.4 + items.length * step + 1.7);
-  const its = items.map((el, k) => ({ el, at: t + 0.35 + k * step }));
+  let dur = i === 0 ? (V2 ? 2.3 : 2.6) : isLast ? 2.4 : Math.max(2.5, 0.4 + items.length * step + 1.6);
+  const its = items.map((el, k) => ({ el, at: t + (i === 0 && V2 ? -0.2 : 0.35) + k * step }));
   if (i > 0) its.forEach(x => pops.push(+x.at.toFixed(2)));
   let cd = null, conf = null;
   if (isQuiz) {  // 3-2-1 countdown overlay after the options appear
@@ -108,7 +117,7 @@ window.setTime = (T) => {
   document.getElementById('bar').style.width = (T / window.TOTAL * 100) + '%';
   document.querySelectorAll('.blob').forEach(b => { const k = +b.dataset.k; b.style.transform = 'translate(' + (Math.sin(T * 0.6 + k * 2) * 40) + 'px,' + (Math.cos(T * 0.5 + k) * 50) + 'px)'; });
   const introOn = T < timeline[0].dur;
-  document.querySelector('.hdr').style.opacity = 1;
+  document.querySelector('.hdr').style.opacity = (V2 && introOn) ? 0 : 1;
   document.querySelector('.ftr').style.opacity = introOn ? 0 : 1;
   timeline.forEach((s, i) => {
     const local = T - s.start, next = timeline[i + 1];
@@ -134,10 +143,13 @@ window.setTime = (T) => {
     s.its.forEach(({ el, at }) => {
       const p = clamp((T - at) / 0.45), e = back(p);
       el.style.opacity = Math.min(1, p * 1.6);
-      el.style.transform = 'translateY(' + ((1 - e) * 60) + 'px) scale(' + (0.9 + 0.1 * e) + ')';
+      if (el.classList.contains('art')) el.style.transform = 'scale(' + (1.6 - 0.6 * e) + ') rotate(' + ((1 - e) * -12) + 'deg)';
+      else el.style.transform = 'translateY(' + ((1 - e) * 60) + 'px) scale(' + (0.9 + 0.1 * e) + ')';
+      if (el.classList.contains('sticker')) el.style.transform += ' rotate(' + (8 + 6 * Math.sin(T * 9)) + 'deg) scale(' + (1 + 0.05 * Math.sin(T * 9)) + ')';
     });
   });
   const pill = document.getElementById('pill');
+  if (!pill) return;
   const pp = clamp((T - 1.6) / 0.4);
   pill.style.opacity = pp; pill.style.transform = 'scale(' + ((0.6 + 0.4 * back(pp)) * (1 + 0.04 * Math.sin(T * 8))) + ')';
 };
