@@ -3,6 +3,8 @@ Tokens for graph.facebook.com and rupload.facebook.com are injected by the netwo
 import json, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
+import softpublish
+
 IG_USER = "17841462731831982"
 API = "https://graph.facebook.com/v23.0"
 
@@ -42,10 +44,10 @@ def main(post, video_name="reel.mp4", caption=None):
         time.sleep(5)
     else:
         sys.exit("timed out waiting for processing")
-    pub = req(f"{API}/{IG_USER}/media_publish", data=urllib.parse.urlencode({"creation_id": cid}).encode())
-    link = req(f"{API}/{pub['id']}?fields=permalink").get("permalink")
+    pub_id = softpublish.publish(cid, caption)
+    link = req(f"{API}/{pub_id}?fields=permalink").get("permalink")
     if video_name == "reel.mp4":
-        (folder / "REEL_PUBLISHED").write_text(f"{pub['id']}\n{link}\n")
+        (folder / "REEL_PUBLISHED").write_text(f"{pub_id}\n{link}\n")
     print("reel published:", link)
     return link
 

@@ -7,6 +7,8 @@ The access token is injected by the session's network proxy; none is stored here
 import json, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
+import softpublish
+
 IG_USER = "17841462731831982"
 API = "https://graph.facebook.com/v23.0"
 RAW = "https://raw.githubusercontent.com/a829516/hanktest/main"
@@ -42,9 +44,9 @@ def main(post):
         wait_ready(c)
     carousel = call("POST", f"{IG_USER}/media", media_type="CAROUSEL", children=",".join(children), caption=caption)
     wait_ready(carousel["id"])
-    pub = call("POST", f"{IG_USER}/media_publish", creation_id=carousel["id"])
-    link = call("GET", pub["id"], fields="permalink").get("permalink")
-    (folder / "PUBLISHED").write_text(f"{pub['id']}\n{link}\n")
+    pub_id = softpublish.publish(carousel["id"], caption)
+    link = call("GET", pub_id, fields="permalink").get("permalink")
+    (folder / "PUBLISHED").write_text(f"{pub_id}\n{link}\n")
     print("published:", link)
 
 
