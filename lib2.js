@@ -13,8 +13,8 @@ const THEMES = {
 };
 
 const h = {
-  cover: ({ emoji, title, badge = '90% 的人答錯', sub = '先猜猜看，答案在第 3 張 👉' }) => `
-    <div class="cv"><div class="brand">生活符號翻譯機</div>
+  cover: ({ emoji, title, badge = '90% 的人答錯', sub = '先猜猜看，答案在第 3 張 👉', brand = '生活符號翻譯機' }) => `
+    <div class="cv"><div class="brand">${brand}</div>
     <div class="art">${emoji}</div>
     <h1>${title}</h1>
     <div class="sticker">${badge}</div>
