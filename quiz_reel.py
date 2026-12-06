@@ -28,13 +28,13 @@ def main():
     opts = "\n".join(f"{'ABC'[i]} {o}" for i, o in enumerate(qz["opts"]))
     caption = (f"{plain_q} {qz['emoji']}\n\n{opts}\n\n"
                f"倒數 3 秒，先猜再看答案 👀\n💬 留言告訴我你猜 A、B 還是 C！\n"
-               f"🔖 追蹤 @fuhao.decoded，每天看懂一個生活符號\n\n{qz['tags']} #生活小知識 #符號解密")
+               f"🔖 追蹤 @fuhao.decoded，每天看懂一個 3C 規格\n\n{qz['tags']} #3C #規格解碼")
     (folder / "caption.txt").write_text(caption + "\n")
     subprocess.run(["node", "-e", f"""
 const {{ h, css }} = require('./lib2');
 const qz = {json.dumps(qz, ensure_ascii=False)};
 const slides = [
-  h.cover({{ emoji: qz.emoji, title: qz.q }}),
+  h.cover({{ emoji: qz.emoji, title: qz.q, brand: '3C 規格解碼' }}),
   h.quiz(qz.q, qz.opts),
   h.answer(qz.q, qz.opts, qz.a, qz.why),
   h.end(),
