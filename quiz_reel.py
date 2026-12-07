@@ -24,7 +24,7 @@ def main():
     rel = f"q/{idx + 1:02d}"
     folder = ROOT / rel
     folder.mkdir(parents=True, exist_ok=True)
-    plain_q = qz["q"].replace("<br>", "")
+    plain_q = qz["q"].replace("<br>", " ")
     opts = "\n".join(f"{'ABC'[i]} {o}" for i, o in enumerate(qz["opts"]))
     caption = (f"{plain_q} {qz['emoji']}\n\n{opts}\n\n"
                f"倒數 3 秒，先猜再看答案 👀\n💬 留言告訴我你猜 A、B 還是 C！\n"
