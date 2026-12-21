@@ -28,7 +28,8 @@ def main():
     opts = "\n".join(f"{'ABC'[i]} {o}" for i, o in enumerate(qz["opts"]))
     caption = (f"{plain_q} {qz['emoji']}\n\n{opts}\n\n"
                f"倒數 3 秒，先猜再看答案 👀\n💬 留言告訴我你猜 A、B 還是 C！\n"
-               f"🔖 追蹤 @fuhao.decoded，每天看懂一個 3C 規格\n\n{qz['tags']} #3C #規格解碼")
+               f"📤 傳給那個買 3C 前都會問你的朋友\n"
+               f"🔖 追蹤 @fuhao.decoded，每天看懂一個 3C 規格\n\n{' '.join(qz['tags'].split()[:3])} #3C #規格解碼")
     (folder / "caption.txt").write_text(caption + "\n")
     subprocess.run(["node", "-e", f"""
 const {{ h, css }} = require('./lib2');

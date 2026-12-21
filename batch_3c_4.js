@@ -2,7 +2,7 @@
 const { h, render } = require('./lib2');
 const { mk: base } = require('./lib2_mk');
 
-const mk = (o) => base({ brand: '3C 規格解碼', baseTags: '#3C #科技 #規格解碼 #電腦 #冷知識', ...o });
+const mk = (o) => base({ brand: '3C 規格解碼', baseTags: '#3C #規格解碼', ...o });
 
 const posts = {
   '26': mk({

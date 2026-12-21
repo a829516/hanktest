@@ -56,7 +56,7 @@ window.H = (() => {
 
   // ---------- reusable scenes ----------
   const hook = (big, highlight, sub, art) => ({
-    dur: 2.4, pops: [0.1, 0.9],
+    dur: 2.0, pops: [0.1, 0.9],
     draw(c, t) {
       const th = window.SPEC.theme; bg(c, th.dark, th.mid);
       pop(c, t, 0.0, s => emoji(c, art, W / 2, 560, 300, { scale: s, rot: (1 - s) * -0.4 }));
@@ -75,7 +75,7 @@ window.H = (() => {
     },
   });
   const quiz = (q, opts) => ({
-    dur: 4.6, pops: [0.3, 0.55, 0.8, 1.6, 2.6, 3.6],
+    dur: 4.2, pops: [0.3, 0.55, 0.8, 1.2, 2.2, 3.2],
     draw(c, t) {
       bg(c, '#fffaf3', '#f3ecff'); const th = window.SPEC.theme;
       title(c, '🤔 先猜猜看', t, 0, 300, th.dark, 56);
@@ -86,7 +86,7 @@ window.H = (() => {
         c.beginPath(); c.arc(-370, 0, 48, 0, 7); c.fillStyle = th.dark; c.fill();
         text(c, 'ABC'[i], -370, 3, 52, '#fff'); text(c, o, -290, 3, 56, '#18202b', 'left', 700); c.restore();
       }));
-      const e = t - 1.6; if (e >= 0 && e < 3) {
+      const e = t - 1.2; if (e >= 0 && e < 3) {
         const k = Math.floor(e), s = 1.25 - 0.25 * ease(e - k);
         c.save(); c.translate(W / 2, 1420); c.scale(s, s); c.beginPath(); c.arc(0, 0, 120, 0, 7); c.fillStyle = '#e5484d'; c.fill();
         text(c, String(3 - k), 0, 6, 150, '#fff'); c.restore();
@@ -120,7 +120,8 @@ window.H = (() => {
       title(c, '收藏起來', t, 0.2, 960, '#fff', 110);
       title(c, save, t, 0.35, 1100, '#ffd23f', 76);
       title(c, '你猜對了嗎？留言 A / B / C', t, 0.6, 1300, '#fff', 54);
-      title(c, '追蹤 @fuhao.decoded', t, 0.8, 1440, '#fff', 54);
+      title(c, '📤 傳給需要的朋友', t, 0.7, 1370, '#ffd23f', 50);
+      title(c, '追蹤 @fuhao.decoded', t, 0.8, 1460, '#fff', 54);
     },
   });
 

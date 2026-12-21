@@ -13,9 +13,10 @@ ${opts.map((o, i) => `${'ABC'[i]} ${o}`).join('\n')}
 🎁 最後還有一個加碼冷知識
 
 💬 留言告訴我你猜 A、B 還是 C！
+📤 傳給買 3C 前一定會問你的那個朋友
 🔖 收藏起來，${save}
 
-${tags} ${baseTags}`,
+${[...tags.split(/\s+/).filter(Boolean).slice(0, 3), ...baseTags.split(/\s+/).filter(Boolean)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 5).join(' ')}`,
 });
 
 
