@@ -6,3 +6,4 @@ REEL_PUBLISHED
 reel_s*.mp4
 __pycache__/
 q/*/reel.mp4
+ad/*/reel.mp4

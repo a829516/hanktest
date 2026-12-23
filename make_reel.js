@@ -65,7 +65,7 @@ ${slides.map((s, i) => `<div class="scene" id="s${i + 1}"><div class="slide">${s
 const hookText = ${JSON.stringify(hook)};
 const hookEl = document.getElementById('hook') || document.createElement('div');
 const V2 = ${v2};
-if (V2) { const cs = document.querySelector('#s0 .cvsub'); if (cs) cs.textContent = '先猜猜看，3 秒後公布答案 👇'; }
+if (V2 && document.querySelector('.quiz')) { const cs = document.querySelector('#s0 .cvsub'); if (cs) cs.textContent = '先猜猜看，3 秒後公布答案 👇'; }
 // split hook into small chunks (2 chars, keep emoji/latin words whole)
 const chunks = hookText.match(/[A-Za-z0-9%.=＝]+|\\p{Extended_Pictographic}\\uFE0F?|[\\s\\S]{1}/gu) || [hookText];
 hookEl.innerHTML = chunks.map(c => '<span>' + (c === ' ' ? '&nbsp;' : c) + '</span>').join('');
